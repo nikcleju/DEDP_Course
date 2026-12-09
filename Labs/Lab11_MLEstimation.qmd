@@ -1,0 +1,369 @@
+---
+title: "Maximum Likelihood estimation"
+subtitle: "Laboratory 11, DEDP"
+
+format:
+  html:
+    html-math-method: katex
+  pdf: default
+  ipynb: default
+
+toc: true
+number-depth: 2
+number-sections: true
+
+jupyter: python3
+execute:
+  freeze: true
+  eval: false
+
+---
+
+# Objective
+
+Build and plot likelihood functions for an unknown parameter, find the Maximum
+Likelihood estimate by hand with an interactive slider and then by a grid
+search in Matlab, and relate it to the minimum-distance rule for Gaussian noise.
+
+# Theoretical aspects
+
+## Estimation
+
+In detection (Labs 6–9) we chose between a few hypotheses $H_0$, $H_1$, ...
+In **estimation**, the unknown is a **parameter** $\Theta$ which can take any value
+in an interval: a voltage level, an amplitude, a frequency, etc.
+
+We observe noisy samples $\mathbf{r} = [r_1, r_2, \dots, r_N]$ that depend on
+$\Theta$, and we compute an **estimate** $\hat{\Theta}$ from them.
+
+## The likelihood function
+
+The **likelihood** of a candidate value $\Theta$, given the observations $\mathbf{r}$,
+is the probability density of obtaining $\mathbf{r}$ if the true value were $\Theta$:
+
+$$
+L(\Theta \mid \mathbf{r}) = w(\mathbf{r} \mid \Theta).
+$$
+
+It is the same function as in Lab 6, where we compared $w(r\mid H_0)$ and $w(r\mid H_1)$.
+The difference is how we read it: the observations $\mathbf{r}$ are **fixed** (we have
+measured them), and the variable is the candidate value $\Theta$.
+
+The **Maximum Likelihood (ML)** estimate is the candidate value with the largest likelihood:
+
+$$
+\hat{\Theta}_{ML} = \arg\max_{\Theta} L(\Theta \mid \mathbf{r}).
+$$
+
+In Lab 6 we picked the larger of two likelihoods. Here we pick the largest
+of infinitely many.
+
+### One sample in Gaussian noise
+
+Suppose a sensor measures an unknown constant level $A$ with additive Gaussian noise
+$\mathcal{N}(0, \sigma^2)$, where $\sigma$ is known:
+
+$$
+r = A + n.
+$$
+
+Given $A$, the sample $r$ comes from a normal distribution with mean $A$ and standard deviation $\sigma$, so
+its density is:
+
+$$
+L(A \mid r) = w(r \mid A) = \frac{1}{\sigma\sqrt{2\pi}}
+\exp\left[-\frac{(r-A)^2}{2\sigma^2}\right].
+$$
+
+In an estimation problem we know $r$ (the measurement) and $\sigma$, but not $A$.
+Therefore we call this quantity the **likelihood** of $A$, given the observation $r$,
+$L(A \mid r)$.
+
+### Several independent samples in Gaussian noise
+
+With $N$ independent samples $r_i = s_\Theta[i] + n_i$, the joint density is the
+**product** of the individual densities:
+
+$$
+L(\Theta \mid \mathbf{r}) = \prod_{i=1}^{N} \frac{1}{\sigma\sqrt{2\pi}}
+\exp\left[-\frac{(r_i - s_\Theta[i])^2}{2\sigma^2}\right],
+$$
+
+where $s_\Theta[i]$ is the noiseless signal for the candidate value $\Theta$.
+For a constant level, $s_A[i] = A$ for all $i$.
+
+### Log-likelihood and distance
+
+Maximum likelihood estimation (MLE) searches for the candidate value $\Theta$ that maximizes $L(\Theta \mid \mathbf{r})$.
+
+The logarithm function does not change the location of the maximum,
+therefore we can apply $\ln$ to the likelihood and search for the maximum of the **log-likelihood** instead.
+This turns the product into a sum, which is easier to compute and plot:
+
+$$
+\ln L(\Theta \mid \mathbf{r}) = -N \ln\left(\sigma\sqrt{2\pi}\right)
+- \frac{1}{2\sigma^2} \underbrace{\sum_{i=1}^{N} \left(r_i - s_\Theta[i]\right)^2}_{D(\Theta)}.
+$$
+
+$D(\Theta)$ is the **squared Euclidean distance** between the observations and the candidate signal.
+
+The first term does not depend on $\Theta$; therefore, to maximize the log-likelihood
+we need to minimize the squared distance $D(\Theta)$:
+
+$$
+\hat{\Theta}_{ML} = \arg\max_{\Theta} L(\Theta \mid \mathbf{r})
+= \arg\min_{\Theta} D(\Theta).
+$$
+
+**ML estimation in Gaussian noise = choose the value of $\Theta$ that minimizes the squared Euclidean distance between the observations and the candidate signal.**
+
+### How it looks in practice
+
+Therefore, in practice, when the noise is Gaussian, we proceed like this.
+
+We have two vectors:
+
+- the vector of observation values $\mathbf{r}$, which is given;
+- the vector of candidate values $\mathbf{s}_\Theta$, which contains the values of the original signal if there were no noise.
+  These values depend on $\Theta$.
+
+We write the squared distance expression
+
+$$ D = (s_\Theta[1] - r_1)^2 + (s_\Theta[2] - r_2)^2 + \dots + (s_\Theta[N] - r_N)^2, $$
+
+which is an expression depending on $\Theta$.
+
+Then we differentiate it with respect to $\Theta$, set the derivative to zero, and solve for $\Theta$.
+The result is the ML estimate $\hat{\Theta}_{ML}$.
+
+
+### Other distributions
+
+For non-Gaussian distributions, we do not use the squared distance.
+
+We still maximize the likelihood $L(\Theta \mid \mathbf{r})$, which now depends on the noise distribution.
+For example, if a constant level $A$ is measured with **uniform noise** $\mathcal{U}[-c, c]$,
+with $c$ known, each sample $r_i = A + n_i$ is uniform in $[A - c, A + c]$, and its density is (Lab 2):
+
+$$
+w(r_i \mid A) =
+\begin{cases}
+\frac{1}{2c}, & A - c \le r_i \le A + c \\
+0, & \text{otherwise.}
+\end{cases}
+$$
+
+The likelihood is again the product of the densities of all samples.
+
+## Finding the ML estimate in Matlab: grid search
+
+A simple way to find $\hat{\Theta}_{ML}$ numerically is a **grid search**:
+
+1. Choose a vector of candidate values (the grid).
+2. Compute the likelihood (or the distance) for each candidate.
+3. Take the candidate with the largest likelihood (or the smallest distance).
+
+```matlab
+theta_values = 0:0.01:6;            % candidate values, step 0.01
+L = zeros(size(theta_values));      % one likelihood value per candidate
+D = zeros(size(theta_values));      % one distance value per candidate
+for k = 1:numel(theta_values)
+    theta = theta_values(k);        % candidate value
+    L(k) = ...                      % likelihood of candidate theta
+    D(k) = ...                      % squared Euclidean distance for candidate theta
+end
+[Lmax, kmax] = max(L);              % largest value and its position in the vector
+theta_ML = theta_values(kmax);      % the candidate at that position
+% OR
+[Dmin, kmin] = min(D);              % smallest value and its position in the vector
+theta_ML = theta_values(kmin);      % the candidate at that position
+```
+
+The result is accurate only to within the grid step.
+
+Useful functions:
+
+```matlab
+prod(v)       % product of all elements of v
+```
+
+To place a pulse `p` at a delay of `tau` samples inside a signal of length `N`
+(sample indices $n = 0, 1, \dots, N-1$, while Matlab indices start at 1):
+
+```matlab
+s = zeros(1, N);
+s(tau+1 : tau+numel(p)) = p;   % the pulse starts at n = tau
+```
+
+## Interactive page: searching by hand
+
+Before the grid search, Exercises 1–4 start with the interactive page
+`Lab11_LikelihoodSliders.html`, found next to this lab sheet. Open it in a web browser.
+
+Each tab shows the samples and the candidate signal for the value selected with a slider,
+and displays the corresponding likelihood, log-likelihood and squared distance.
+Below, small plots show the Gaussian density of individual samples, centred on the candidate value.
+Move the slider, read the numbers, and use **Record** to keep the values you try.
+The page does not show the whole likelihood curve: finding its maximum is your job.
+
+## Summary: functions and notation you should know
+
+<style>
+table td, table th { border-bottom: 1px solid #ddd; }
+</style>
+
+| Signature or notation | Example | Description |
+|---|---|---|
+| $L(\Theta \mid \mathbf{r}) = w(\mathbf{r} \mid \Theta)$ | $L(A \mid r)$ | Likelihood: density of the observations, as a function of the candidate value |
+| $\hat{\Theta}_{ML} = \arg\max_\Theta L(\Theta \mid \mathbf{r})$ | $\hat{A}_{ML}$ | ML estimate: the candidate with the largest likelihood |
+| $D(\Theta) = \sum_i (r_i - s_\Theta[i])^2$ | `sum((r - A).^2)` | Squared distance; in Gaussian noise, ML = minimum $D$ |
+| `prod(v)` | `prod(w)` | Product of all elements; likelihood of independent samples |
+| `theta_values = a:step:b` | `A = 0:0.01:6` | Grid of candidate values |
+| `[m, k] = max(L)`, `theta_values(k)` | `A(kmax)` | Largest value, its position, and the corresponding candidate |
+| `[m, k] = min(D)` | `[Dmin, kmin] = min(D)` | Smallest value and its position |
+| `s(tau+1:tau+numel(p)) = p` | `s = zeros(1,60); s(24:32) = p` | Place a pulse at delay `tau` in a zero signal |
+
+```{=latex}
+\newpage
+```
+
+# Exercises
+
+
+1. **Estimating a constant level.**
+
+   A sensor measures an unknown constant level $A$, but the value is corrupted
+   with Gaussian noise with mean zero and standard deviation $\sigma = 1$.
+   We take three measurements and observe the values:
+
+   ```matlab
+   r = [3.4 2.3 3.9];
+   ```
+
+   a. Predict a reasonable value for $\hat{A}_{ML}$, just by looking at the samples.
+
+   b. **By hand.** In the interactive HTML page, tab *Exercise 1*, move the slider for $A$.
+      Find, by hand, the candidate value $A$ which gives the largest likelihood $L(A \mid \mathbf{r})$.
+      Is it also the value with the smallest value of $D(A)$?
+
+   c. **Grid search.** In Matlab, use grid search with the candidates `A = 0:0.01:6`.
+      For each value, compute the squared distance $D(A)$ and the likelihood $L(A \mid \mathbf{r})$,
+      and store them in two vectors, `D` and `L`.
+
+      Afterwards, plot the vector `D` and the vector `L`.
+
+   d. Locate the minimum of $D(A)$ (or the maximum of $L(A \mid \mathbf{r})$),
+      and print it. This is your $\hat{A}_{ML}$.
+
+   e. On paper, write $D(A)$, set $\frac{dD}{dA} = 0$ and solve for $A$. Do you obtain the same $\hat{A}_{ML}$?
+
+   f. Compare $\hat{A}_{ML}$ with `mean(r)`. Are they equal? Why?
+
+   g. Repeat c with $\sigma = 0.5$ and $\sigma = 2$. Does $\hat{A}_{ML}$ change?
+      What changes in the curve $L(A \mid \mathbf{r})$?
+
+2. **A linear signal.**
+
+   A signal depends on an unknown parameter $A$ as $s_A(t) = 2A + t + 1$,
+   and is corrupted with Gaussian noise with zero mean and standard deviation $\sigma = 1$.
+
+   We take three measurements, at times $t = 0, 1, 2$, and observe the values $r = [4.3, 4.6, 6.4]$:
+
+   ```matlab
+   t = [0 1 2];
+   r = [4.3 4.6 6.4];
+   ```
+
+   a. **By hand.** In the interactive page, tab *Exercise 2*, move the slider for $A$
+      and find the value with the largest likelihood.
+
+   b. **Grid search.** In Matlab, use grid search with the candidates `A = 0:0.01:4`.
+      For each value, compute the squared distance $D(A)$ and the likelihood $L(A \mid \mathbf{r})$,
+      and store them in two vectors, `D` and `L`.
+
+      Afterwards, plot the vector `D` and the vector `L`.
+
+   c. Find $\hat{A}_{ML}$ and print the value. Is it equal to `mean(r)`?
+
+   d. On paper, write $D(A)$, set $\frac{dD}{dA} = 0$ and solve for $A$.
+      Check the formula against the result from c.
+
+3. **Delay of a pulse.**
+
+   A known pulse $\mathbf{p} = [1, 2, 3, 4, 5, 4, 3, 2, 1]$ is transmitted and arrives
+   after an unknown delay of $\tau$ samples. The receiver records $N = 60$ samples
+   with Gaussian noise. The candidate signal $s_\tau[n]$ is the pulse starting at $n = \tau$,
+   and zero elsewhere.
+
+   a. Generate the true signal `s` with $\tau = 23$ and plot it.
+      Hint: generate 60 zeros, then place the pulse at time 23: `s(24:32) = p`.
+
+      From now on, assume **$\tau$ is unknown**.
+
+   b. Generate the received signal `r` by adding Gaussian noise with zero mean and $\sigma = 1.5$ to `s`, and plot it.
+
+   c. **By hand.** In the interactive page, tab *Exercise 3*, move the slider for $\tau$
+      and look for the delay with the smallest $D(\tau)$.
+
+   d. **Grid search.** In Matlab, run a grid search with the candidates `tau = 0:51`.
+      For each candidate, build the delayed pulse $s_\tau$ and compute $D$,
+      the squared distance between the received samples `r` and the candidate signal $s_\tau$.
+
+      Plot the vector $D$ and estimate $\hat{\tau}_{ML}$.
+
+   e. Repeat with $\sigma = 3$ and $\sigma = 5$, several times each.
+      How often is $\hat{\tau}_{ML}$ exactly 23? How far from 23 is it when it is wrong?
+
+4. **Frequency of a sinusoid.**
+
+   We receive a sinusoidal signal with known amplitude $A = 4$ and unknown frequency $f$, corrupted with Gaussian noise.
+   $$ r[n] = 4 \sin(2\pi f n) + \text{noise}. $$
+
+   We take $N = 100$ samples, with $n = 0, 1, \dots, N-1$.
+   The measured samples are stored in the vector $\mathbf{r} = [r[0], r[1], \dots, r[N-1]]$.
+
+   Estimate the frequency $\hat{f}_{ML}$ using the ML method.
+
+   a. Pick a frequency $f = 0.02$ and generate the corresponding noiseless signal $s_f[n] = 4 \sin(2\pi f n)$,
+      with $n = 0, 1, \dots, N-1$. Plot the noiseless signal.
+
+      From now on, assume **$f$ is unknown**. The amplitude 4 is known.
+
+   b. Add Gaussian noise with zero mean and $\sigma^2 = 2$ to obtain the received samples `r`.
+      Plot the received samples.
+
+   c. **By hand.** In the interactive page, tab *Exercise 4*, move the slider for $f$
+      and look for the $f$ with the smallest $D(f)$. The page generates its own noisy samples,
+      so its values differ slightly from your Matlab vector.
+
+   d. **Grid search.** Find the ML estimate $\hat{f}_{ML}$ by grid search, with candidates `f = 0:0.0005:0.05`,
+      as in the previous exercises.
+
+5. **When ML is not a distance: uniform noise.**
+
+   A sensor measures an unknown constant level $A$, with uniform noise $\mathcal{U}[-1, 1]$.
+   We take five measurements:
+
+   ```matlab
+   r = [2.6 3.4 2.9 3.7 3.1];
+   ```
+
+   a. On paper, write the density $w(r_i \mid A)$ of one sample and the likelihood $L(A \mid \mathbf{r})$.
+      For which values of $A$ is $L(A \mid \mathbf{r})$ different from zero? What is its value there?
+
+   b. For the candidates `A = 0:0.01:6`, compute and plot $L(A \mid \mathbf{r})$.
+      Hint: a condition such as `abs(r - A) <= 1` gives 0 or 1 for each sample, and can be used in a product (Lab 1).
+
+   c. Is the ML estimate unique? Find the interval of values with the largest likelihood,
+      and compare its ends with `max(r) - 1` and `min(r) + 1`. Is `mean(r)` inside this interval?
+      Which value does `max()` return?
+
+   d. Can $\hat{A}_{ML}$ be found by setting the derivative of $L(A \mid \mathbf{r})$ to 0? Explain using the plot.
+
+# Final questions
+
+1. Replace one sample in Exercise 1 with $r_3 = 30$ (a sensor glitch). What
+   happens to $\hat{A}_{ML}$? Is the Gaussian noise model still appropriate?
+
+2. In Exercise 4, suppose we do not know the amplitude $A$ either.
+   What would be needed to estimate both $A$ and $f$? How many likelihood evaluations would a grid search need, if we use 1001 candidates for each parameter?
