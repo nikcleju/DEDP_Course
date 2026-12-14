@@ -3,7 +3,7 @@
 
 ## III.1 Introduction
 
-### What means "Estimation"?
+### What does "Estimation" mean?
 
 - A sender transmits a signal $s_\Theta(t)$ which depends on an **unknown** parameter $\Theta$
 
@@ -17,12 +17,12 @@
     - there will always be some estimation error $\epsilon = \hat{\Theta} - \Theta$
 
 
-### What means "Estimation"?
+### What does "Estimation" mean?
 
 - Examples:
 
-    - Unknown amplitude of constant signal: $r(t) = A + noise$, estimate $A$
-    - Unknown phase of sine signal: $r(t) = \cos(2 \pi f t + \phi)$, estimate $\phi$
+    - Unknown amplitude of a constant signal: $r(t) = A + noise$, estimate $A$
+    - Unknown phase of a sine signal: $r(t) = \cos(2 \pi f t + \phi) + \text{noise}$, estimate $\phi$
 	- Even complicated problems:
 
 	    - Record speech signal, estimate/decide what word is pronounced
@@ -36,9 +36,9 @@
 
 - For detection, we have to choose between **two known values** of $A$:
 
-    - i.e. $A$ can be 0 or 5 (hypotheses $H_0$ and $H_1$)
+    - e.g. $A$ can be 0 or 5 (hypotheses $H_0$ and $H_1$)
 
-- For estimation, $A$ can be anything => we choose between **infinite number of options** for $A$:
+- For estimation, $A$ can be anything => we choose between an **infinite number of options** for $A$:
 
     - $A$ might be any value in $\mathbb{R}$, in general
 
@@ -50,7 +50,7 @@
 
 - The statistical methods used are quite similar
 
-    - In practice, distinction between Estimation and Detections is somewhat blurred
+    - In practice, the distinction between Estimation and Detection is somewhat blurred
     - (e.g. when choosing between 1000 hypotheses, do we call it "Detection" or "Estimation"?)
 
 ### Available data
@@ -70,16 +70,16 @@
 - Each sample $r_i$ is a random variable that depends on $\Theta$ (and the noise)
 
     - Each sample has a distribution that depends on $\Theta$
-	$$w_i(r_i; \Theta)$$
+	$$w_i(r_i \mid \Theta)$$
 
-- The whole sample vector $\vec{r}$ is a N-dimensional random variable
+- The whole sample vector $\vec{r}$ is an N-dimensional random variable
 that depends on $\Theta$ (and the noise)
 
-    - It has a N-dimensional distribution that depends on $\Theta$
-	$$w(\vec{r}; \Theta)$$
+    - It has an N-dimensional distribution that depends on $\Theta$
+	$$w(\vec{r} \mid \Theta)$$
 
-	- Equal to the product of all $w_i(r_i | \Theta)$
-	$$w(\vec{r} | \Theta) = w_1(r_1 | \Theta) \cdot w_2(r_2 | \Theta) \cdot ... \cdot w_N(r_N | \Theta)$$
+	- If the noise samples are independent, it is equal to the product of all $w_i(r_i \mid \Theta)$
+	$$w(\vec{r} \mid \Theta) = w_1(r_1 \mid \Theta) \cdot w_2(r_2 \mid \Theta) \cdot ... \cdot w_N(r_N \mid \Theta)$$
 
 
 ### Two types of estimation
@@ -90,15 +90,15 @@ that depends on $\Theta$ (and the noise)
 	$\Theta$, except maybe some allowed range (e.g. $\Theta > 0$)
 
 
-	2. **Bayesian Estimation**: Besides $\vec{r}$, we know a **prior** distribution $p(\Theta)$ for $\Theta$,
+	2. **Bayesian Estimation**: Besides $\vec{r}$, we know a **prior** distribution $w(\Theta)$ for $\Theta$,
 	which tells us the values of $\Theta$ that are more likely than others
 
 
-## II.2 Maximum Likelihood estimation
+## III.2 Maximum Likelihood estimation
 
 ### Maximum Likelihood definition
 
-- When no distribution is known except $\vec{r}$, we use a method
+- When nothing is known except $\vec{r}$, we use a method
 known as **Maximum Likelihood estimation (MLE)**
 
 - We define the **likelihood** of a parameter value $\Theta$, given
@@ -107,8 +107,8 @@ the available observations $\vec{r}$ as:
 
 - $L(\Theta | \vec{r})$ is the likelihood function
 
-- "The plausibility of a parameter value $\Theta$ given some measurements $\vec{r}$ =
-  = the probability density of generating $\vec{r}$ if the true value would be $\Theta$"
+- "The likelihood of a parameter value $\Theta$ given some measurements $\vec{r}$ =
+  = the probability density of generating $\vec{r}$ if the true value were $\Theta$"
 
 - Compare with formula in Chapter 2, slide 20
 
@@ -123,7 +123,7 @@ Maximum Likelihood (ML) Estimation:
 - The estimate $\hat{\Theta}_{ML}$ is **the value
 that maximizes the likelihood, given the observed data $\vec{r}$**
 
-   - i.e. the value that maximizes $L(\Theta | \vec{r})$, i.e. maximize $w(\vec{r} | \Theta)$
+   - i.e. the value that maximizes $L(\Theta | \vec{r})$, which maximizes $w(\vec{r} | \Theta)$
     $$\hat{\Theta}_{ML} = \arg\max_{\Theta } L(\Theta | \vec{r}) = \arg\max_{\Theta} w(\vec{r} | \Theta)$$
 
 - If $\Theta$ is allowed to live only in a certain range, restrict
@@ -139,11 +139,11 @@ the maximization only to that range.
 
 ### Maximum Likelihood estimation vs decision
 
-- Very similar with decision problem!
+- Very similar to a decision problem!
 
 - ML decision criterion:
 
-	- "pick the hypothesis with a higher likelihood":
+	- "pick the hypothesis with the higher likelihood":
 
 		$$\frac{L(H_1 | r)}{L(H_0 | r)} = \frac{w(r|H_1)}{w(r|H_0)} \grtlessH 1$$
 
@@ -172,38 +172,39 @@ Solving procedure:
 
 1. Find the function $$L(\Theta | \vec{r}) = w(\vec{r} | \Theta)$$
 
-1. Set the condition that derivative of $L(\Theta | \vec{r})$ or $\ln(\left(L(\Theta | \vec{r})\right)$ is 0
+1. Set the condition that derivative of $L(\Theta | \vec{r})$ or $\ln\left(L(\Theta | \vec{r})\right)$ is 0
 	$$\frac{d L(\Theta | \vec{r})}{d\Theta} = 0, \text{ or }\frac{d \ln\left(L(\Theta)\right)}{d\Theta} = 0$$
 
 1. Solve and find the value $\hat{\Theta}_{ML}$
 
-1. Check that second derivative at point $\hat{\Theta}_{ML}$ is negative, to check that point is a maximum
+1. Check that second derivative at point $\hat{\Theta}_{ML}$ is negative, ensuring that point is a maximum
 
    - because derivative = 0 for both maximum and minimum points
    - we'll sometimes skip this, for brevity
 
-### Examples:
+### Examples
 
-- Estimating a constant signal in gaussian noise:
+- Estimating a constant signal in Gaussian noise:
 
 	Find the ML estimate of a constant value $s_\Theta(t) = A$ from 5 noisy measurements
 	$r_i = A + noise$ with values $[5, 7, 8, 6.1, 5.3]$. The noise is AWGN $\mathcal{N}(\mu=0, \sigma^2)$.
 
 - Solution: at whiteboard.
 
-- The estimate $\hat{A}_{ML}$ is the average value of the samples
+- The estimate $\hat{A}_{ML}$, for a constant value in AWGN, is the average value of the samples
 
-	- not surprisingly, what other value would have been more likely?
+	- not surprisingly; what other value would have been more likely?
 	- that's literally what "expected value" means
 
 ### Numerical simulation
 
-```{.python .cb.run session=plot}
+```{python}
+#| code-fold: true
 import matplotlib.pyplot as plt, numpy as np, math;
 mu = 0;
 sigma = 1;
 r = np.array([5, 7, 8, 6.1, 5.3])
-plt.stem(r, basefmt=" ", use_line_collection=True)
+plt.stem(r, basefmt=" ")
 plt.plot(np.mean(r) * np.ones(r.shape), color = 'red')
 plt.xlabel('Samples');
 plt.ylabel('Values');
@@ -218,13 +219,13 @@ plt.close()
 
 - **Estimation = curve fitting**
 
-    - we're finding the best fitting of $s_\Theta(t)$ through the data $\vec{r}$
+    - we're finding the best fit of $s_\Theta(t)$ through the data $\vec{r}$
 
 - From the previous graphical example:
 
    - we have some data $\vec{r}$ = some points
 
-   - we know the shape of the signal = a line (constant A)
+   - we know the shape of the signal = a horizontal line (constant A)
 
    - we're fitting the best line through the data
 
@@ -236,7 +237,7 @@ plt.close()
 
 - The samples $r_i$ are taken at sample moments $t_i$
 
-- The samples $r_i$ have normal distribution with average value $\mu = s_\Theta(t_i)$
+- The samples $r_i$ have normal distribution with mean $\mu = s_\Theta(t_i)$
 and variance $\sigma^2$
 
 - Overall likelihood function = product of likelihoods for each sample $r_i$
@@ -249,15 +250,15 @@ and variance $\sigma^2$
 
 - The log-likelihood is
 	$$\begin{split}
-	\ln\left(L(\Theta | \vec{r})\right) =& \underbrace{\ln\left(\frac{1}{\sigma \sqrt{2 \pi}}\right)}_{constant} - \frac{\sum(r_i - s_\Theta(t_i))^2}{2 \sigma^2}
+	\ln\left(L(\Theta | \vec{r})\right) =& \underbrace{N \ln\left(\frac{1}{\sigma \sqrt{2 \pi}}\right)}_{constant} - \frac{\sum(r_i - s_\Theta(t_i))^2}{2 \sigma^2}
 	\end{split}$$
 
 ### General signal in AWGN
 
-- The maximum of the function = the minimum of the exponent
-	$$\hat{\Theta}_{ML} = \arg\max_{\Theta} L(\Theta | \vec{r}) = \arg\min \sum(r_i - s_\Theta(t_i))^2$$
+- The maximum of the function = the minimum of the sum at the exponent
+	$$\hat{\Theta}_{ML} = \arg\max_{\Theta} L(\Theta | \vec{r}) = \arg\min_{\Theta} \sum(r_i - s_\Theta(t_i))^2$$
 
-- The term $\sum(r_i - s_\Theta(t_i))^2$ is the **squared distance $d(\vec{r},s_\Theta)$**
+- The term $\sum(r_i - s_\Theta(t_i))^2$ is the **squared distance** $d(\vec{r},s_\Theta)^2$
 	$$d(\vec{r},s_\Theta) = \sqrt{\sum (r_i - s_\Theta(t_i))^2}$$
 	$$\left(d(\vec{r},s_\Theta)\right)^2 = \sum (r_i - s_\Theta(t_i))^2$$
 
@@ -269,7 +270,7 @@ and variance $\sigma^2$
 - ML estimate $\hat{\Theta}_{ML}$ = the value that makes $s_\Theta(t_i)$
 **closest to the received values $\vec{r}$**
 
-   - closer = beter fit = more likely
+   - closer = better fit = more likely
    - closest = best fit = most likely = maximum likelihood
 
 ### General signal in AWGN
@@ -283,7 +284,7 @@ and variance $\sigma^2$
 
 - Same interpretation applies for all kinds of vector spaces
 
-   - vectors with N elements, continous signals, etc
+   - vectors with N elements, continuous signals, etc.
    - just change the definition of the distance function
 
 ### General signal in AWGN
@@ -309,18 +310,19 @@ Procedure for ML estimation in AWGN noise:
 Estimating the frequency $f$ of a cosine signal
 
 - Find the Maximum Likelihood estimate of the frequency $f$
-of a cosine signal $s_\Theta(t) = cos(2\pi f t_i)$,
-from 10 noisy measurements
-$r_i = cos(2\pi f t_i) + noise$ with values $[...]$. The noise is AWGN $\mathcal{N}(\mu=0, \sigma^2)$.
-The sample times $t_i = [0,1,2,3,4,5,6,7,8,9]$
+of a cosine signal $s_\Theta(t) = \cos(2\pi f t)$,
+from 20 noisy measurements
+$r_i = \cos(2\pi f t_i) + noise$ with values $[...]$. The noise is AWGN $\mathcal{N}(\mu=0, \sigma^2)$.
+The sample times $t_i = [0,1,2,3,4,5 \dots , 18,19]$
 
 - Solution: at whiteboard.
 
 ### Numerical simulation
 
-The likelihood function is:
+The log-likelihood function is:
 
-```{.python .cb.run session=plot}
+```{python}
+#| code-fold: true
 import matplotlib.pyplot as plt, numpy as np, math;
 np.random.seed(102)
 mu = 0;
@@ -331,9 +333,9 @@ r = np.cos(2 * math.pi * ftrue * n) + sigma*np.random.randn(20)
 
 # Log-likelihood function
 fvalues = np.linspace(0.04, 0.1, 100);
-L = np.zeros((1,500))
-L = [np.log(1./(sigma*math.sqrt(2*math.pi))) - (sum(r - np.cos(2 * math.pi * fvalue * n))**2)/2*sigma*sigma for fvalue in fvalues]
-fhat = np.amax(L)
+#L = [np.log(1./(sigma*math.sqrt(2*math.pi))) - (sum(r - np.cos(2 * math.pi * fvalue * n))**2)/2*sigma*sigma for fvalue in fvalues]
+N = len(n)
+L = [N*np.log(1/(sigma*math.sqrt(2*math.pi))) - np.sum((r - np.cos(2*math.pi*f*n))**2)/(2*sigma**2) for f in fvalues]
 plt.plot(fvalues,L)
 plt.savefig('fig/03_NumericalSim_CosineFreq_LogLik.png', transparent=True, bbox_inches='tight', dpi=300)
 plt.close()
@@ -343,7 +345,8 @@ plt.close()
 
 ### Numerical simulation
 
-```{.python .cb.run session=plot}
+```{python}
+#| code-fold: true
 import matplotlib.pyplot as plt, numpy as np, math;
 np.random.seed(102)
 mu = 0;
@@ -354,14 +357,14 @@ r = np.cos(2 * math.pi * ftrue * n) + sigma*np.random.randn(20)
 
 # Log-likelihood function
 fvalues = np.linspace(0.04, 1/10, 100);
-L = np.zeros((1,500))
-L = [np.log(1./(sigma*math.sqrt(2*math.pi))) - (sum(r - np.cos(2 * math.pi * fvalue * n))**2)/2*sigma*sigma for fvalue in fvalues]
+L = [N*np.log(1./(sigma*math.sqrt(2*math.pi))) - sum(   (r - np.cos(2 * math.pi * fvalue * n)) **2)/(2*sigma*sigma) for fvalue in fvalues]
 imax = np.argmax(L)
 fhat = fvalues[imax]
-plt.stem(n,r, basefmt="b", use_line_collection=True)
+plt.stem(n,r, basefmt="b")
 ntoplot = np.linspace(0,20,200)
 plt.plot(ntoplot, np.cos(2 * math.pi * fhat * ntoplot), color='red')
 plt.legend(('Estimated cosine','Samples'))
+print('Original frequency = %f, estimate = %f'%(ftrue, fhat))
 plt.savefig('fig/03_NumericalSim_CosineFreq.png', transparent=True, bbox_inches='tight', dpi=300)
 plt.close()
 ```
@@ -401,7 +404,7 @@ $$\begin{aligned}
 =& \arg\max_{\sigma} \left( -N \ln(\sigma \sqrt{2 \pi}) - \frac{\sum(r_i - \mu)^2}{2 \sigma^2} \right)\\
 \end{aligned}$$
 
-Derivate and set to 0 to obtain the minimum:
+Derivate and set to 0 to obtain the maximum:
 
 $$\begin{split}
 -N \frac{1}{\sigma \sqrt{2 \pi}} \sqrt{2 \pi} - \frac{\sum(r_i - \mu)^2}{2} (-2) \sigma^{-3} &= 0 \\
@@ -426,7 +429,7 @@ $$\begin{split}
 ### Estimating the parameters of the uniform distribution
 
 - Assume $r_i$ are samples from a uniform distribution $\mathcal{U}[a, b]$
-- The distribution has two parameters: the limits $a$ și $b$
+- The distribution has two parameters: the limits $a$ and $b$
 - Estimating $a$ and $b$:
 
   $$\begin{aligned}
@@ -441,7 +444,7 @@ $$\begin{split}
   \end{aligned}$$
 
 - The interval must contain all the values $r_i$ (otherwise, the likelihood would be 0)
-  but should not extend more than necessary (otherwise, the probability would decrease)
+  but should not extend more than necessary (otherwise, the likelihood would decrease)
 
 ### Multiple parameters
 
@@ -477,17 +480,17 @@ we have $M$ derivatives
    - e.g. in real life applications
    - usually there are many parameters ($\bm{\Theta}$ is a vector)
 
-- Typically it is impossible to get the optimal values directly by solving the system
+- Typically it is not possible to get the optimal values directly by solving the system
 
-- Improve them iteratively with **Gradient Descent** algorithm or its variations
+- Improve them iteratively with the **Gradient Descent** (or Ascent) algorithm or its variations
 
-- Gradient Descent is a general method of finding the minimum or maximum of a function
+- Gradient Descent/Ascent is a general method of finding the minimum or maximum of a function
 
-### Coborâre după gradient (Gradient Descent)
+### Gradient Descent (Coborâre după gradient)
 
-![Coborâre după gradient[^GD]](img/GradientDescent.jpg){width=70%}
+![Gradient Descent illustration [^GD]](img/GradientDescent.jpg){width=70%}
 
-[^GD]: Imagine: [Quick Guide to Gradient Descent and Its Variants, Sahdev Kansal, Towards Data Science, 2020](https://towardsdatascience.com/quick-guide-to-gradient-descent-and-its-variants-97a7afb33add)
+[^GD]: Image: [Quick Guide to Gradient Descent and Its Variants, Sahdev Kansal, Towards Data Science, 2020](https://towardsdatascience.com/quick-guide-to-gradient-descent-and-its-variants-97a7afb33add)
 
 ### Gradient Descent procedure
 
@@ -499,10 +502,10 @@ we have $M$ derivatives
 
     2. Compute derivatives $\frac{\partial L}{\partial \Theta_i^{(k)}}$ for each $\Theta_i$ (**"gradient"**)
 
-    3. Update all values $\Theta_i$ by subtracting the derivative ("**descent**")
-        $$\Theta_i^{(k+1)} = \Theta_i^{(k)} - \mu \frac{\partial L}{\partial \Theta_i^{(k)}}$$
+    3. Update all values $\Theta_i$ by subtracting the derivative ("**descent**") (add derivative for "**ascent**"):
+        $$\Theta_i^{(k+1)} = \Theta_i^{(k)} - \alpha \frac{\partial L}{\partial \Theta_i^{(k)}}$$
        - or, in vector form:
-        $$\bm{\Theta}^{(k+1)} = \bm{\Theta}^{k} - \mu \frac{\partial L}{\partial \bm{\Theta}^{(k)}}$$
+        $$\bm{\Theta}^{(k+1)} = \bm{\Theta}^{(k)} - \alpha \frac{\partial L}{\partial \bm{\Theta}^{(k)}}$$
 
 3. Until termination criterion (e.g. parameters don't change much)
 
@@ -511,20 +514,18 @@ we have $M$ derivatives
 - The derivative always tells in which direction to advance
 
 - To find the minimum of a function, subtract the derivative (gradient descent)
-  $$\Theta^{(k+1)} = \Theta^{(k)} - \mu \frac{\partial L}{\partial \Theta^{(k)}}$$
+  $$\Theta^{(k+1)} = \Theta^{(k)} - \alpha \frac{\partial L}{\partial \Theta^{(k)}}$$
 
-- TO find the maximum of a function, add the derivative (gradient ascent)
-  $$\Theta^{(k+1)} = \Theta^{(k)} + \mu \frac{\partial L}{\partial \Theta^{(k)}}$$
+- To find the maximum of a function, add the derivative (gradient ascent)
+  $$\Theta^{(k+1)} = \Theta^{(k)} + \alpha \frac{\partial L}{\partial \Theta^{(k)}}$$
 
-- The parameter $\mu$ is the **learning rate** and is empirically chosen, has a small value
+- The parameter $\alpha$ is the **learning rate** and is chosen empirically, usually small
 
-- GD is sensitive to initial starting point, and can get trapped in local minima
+- GD is sensitive to the starting point, and can get trapped in local minima
 
 - Other explanations: at whiteboard
 
-- Exemplu practic: regresia logistică cu valori 2D
-
-- Practical example: logistic regression on 2D-data
+- Practical example: logistic regression on 2D data
 
 ### Neural Networks
 
@@ -538,7 +539,7 @@ Deep Learning, etc.)
 - More info on neural networks / machine learning:
 
    - look up online courses, books
-   - join the IASI AI Meetup
+   - join AI groups
 
 
 ### Estimator bias and variance
@@ -548,12 +549,12 @@ Deep Learning, etc.)
 - An estimator $\hat{\Theta}$ is a **random variable**
 
    - can have different values, because it is computed based on the received samples, which depend on noise
-   - example: in lab, try on multiple computers => slightly different results
+   - example: repeat with different noise samples => slightly different results
 
 - As a random variable, it has:
 
    - an average value (expected value): $E \left\{ \hat{\Theta} \right\}$
-   - a variance: $E \left\{ (\hat{\Theta} - \Theta)^2 \right\}$
+   - a variance: $E \left\{    ( \hat{\Theta} - \overline{\hat{\Theta}} )^2 \right\}$
 
 ### Estimator bias and variance
 
@@ -562,7 +563,7 @@ Deep Learning, etc.)
 ### Estimator bias
 
 - The **bias** of an estimator $\hat{\Theta}$ = difference between the estimator's average value and the true value
-    $$Bias = E \left\{ \hat{\Theta} \right\} - \Theta$$
+    $$\text{Bias} = E \left\{ \hat{\Theta} \right\} - \Theta$$
 
 - Estimator is **unbiased** = the average value of the estimator is the true value of $\Theta$
     $$E \left\{ \hat{\Theta} \right\} = \Theta$$
@@ -584,7 +585,7 @@ E \left\{ \hat{A}_{ML} \right\} =& \frac{1}{N}E \left\{ \sum_i r_i \right\} \\
 =& A
 \end{split}$$
 
-- This estimator in unbiased
+- This estimator is unbiased
 
 
 ### Estimator bias
@@ -602,19 +603,19 @@ E \left\{ \hat{A}_{ML} \right\} =& \frac{1}{N}E \left\{ \sum_i r_i \right\} \\
   \end{split}$$
   where $\sigma^2$ is the real variance of the distribution
 
-- Demonstrație: [*Wikipedia*](https://en.wikipedia.org/wiki/Variance#Sample_variance)
+- Proof: [*Wikipedia*](https://en.wikipedia.org/wiki/Variance#Sample_variance)
   or ["*Maximum Likelihood Estimator for Variance is Biased: Proof*", Dawen Liang, Carnegie Mellon University](https://dawenl.github.io/files/mle_biased.pdf)
 
 ### The unbiased variance estimator
 
 - The ML estimator of variance is biased, as it **underestimates** the real variance of the distribution by a factor (N-1)/N
 
-- To obtain an unbiased estimator of the variance, we use:
-  $$\hat{\sigma}_{ML}^2 = \frac{1}{N-1} \sum_{i=1}^N (r_i - \hat{\mu}_{ML})^2$$
+- To obtain an unbiased estimator of the variance, we use a slight correction:
+  $$\hat{\sigma}^2 = \frac{1}{N-1} \sum_{i=1}^N (r_i - \hat{\mu}_{ML})^2$$
 
-- The difference: divide to $N-1$ instead of $N$
+- The difference: divide by $N-1$ instead of $N$
 
-- Intuition: at whiteboard, with 2 point only; medie este la mijloc; the average is in middle, variance is minimized, so it underestimates the real one
+- Intuition: (at whiteboard) with 2 points only; the average is in middle, variance is minimized, so it underestimates the real one
 
 ### Estimator variance
 
@@ -627,11 +628,11 @@ estimated values can be far from the true value
 
 - We prefer estimators with **small variance**, even if maybe slightly biased
 
-## II.3 Bayesian estimation
+## III.3 Bayesian estimation
 
 ### Bayesian estimation
 
-- **Bayesian estimation** considers extra factors alongside $w(\vec{r} | \Theta$) in the estimation:
+- **Bayesian estimation** considers extra factors alongside $w(\vec{r} | \Theta)$ in the estimation:
 
    - a prior distribution $w(\Theta)$
    - possibly some cost function
@@ -656,14 +657,14 @@ given the known observations $\vec{r}$, using the **Bayes rule**:
 
   - $\Theta$ is the unknown parameter
   - $\vec{r}$ are the observations that we have
-  - $w(\Theta | \vec{r})$ is the probability of a certain value $\Theta$ to be the correct one, given our current observations $\vec{r}$;
+  - $w(\Theta | \vec{r})$ is the probability density of a certain value $\Theta$ to be the correct one, given our current observations $\vec{r}$;
   - $w(\vec{r} | \Theta)$ is the likelihood function
   - $w(\Theta)$ is the **prior distribution** of $\Theta$, i.e. what we know about $\Theta$ even in the absence of evidence
   - $w(\vec{r})$ is a scaling constant, which makes the integral of the resulting function be 1 (like for any distribution)
 
 ### Bayesian estimation
 
-- With MLE estimation, we only have the term $w(\vec{r} | \Theta)$.
+- With ML estimation, we only have the term $w(\vec{r} | \Theta)$.
   When viewed as a function of $\Theta$, this is not a distribution of $\Theta$.
   It's just something we want to maximize.
 
@@ -677,12 +678,12 @@ given the known observations $\vec{r}$, using the **Bayes rule**:
   1. The observations that we have, via the term $w(\vec{r} | \Theta)$
   2. The prior knowledge (or prior belief) about $\Theta$, via the term $w(\Theta)$
 
-  - (the third term $w(\vec{r})$ is considered a constant, and plays no role)
+  - (the third term $w(\vec{r})$ is considered a constant, plays no role other than scaling)
 
 - Known as "Bayesian estimation"
 
    - Thomas Bayes = discovered the Bayes rule
-   - Stuff related to Bayes rule are often named "Bayesian"
+   - Concepts related to Bayes' rule are often named "Bayesian"
 
 ### The prior distribution
 
@@ -700,7 +701,7 @@ given the known observations $\vec{r}$, using the **Bayes rule**:
 
 - Suppose we know $w(\Theta | \vec{r})$. What is our estimate?
 
-- Let's pick the value with the highest probability
+- Let's pick the value with the highest probability density
 
 - The **Maximum A Posteriori (MAP)** estimator:
 	$$\hat{\Theta}_{MAP} = \arg\max_\Theta w(\Theta | \vec{r}) = \arg\max_\Theta \lbrace w(\vec{r} | \Theta) \cdot w(\Theta) \rbrace$$
@@ -795,10 +796,10 @@ and the true value $\Theta$
 
 - Which is the MAP estimate?
 
-- Supposing we have the following cost function, does your estimate change ?:
+- Supposing we have the following cost function, does your estimate change?
 
-	- if your estimate $\hat{\Theta}$ is < then the real $\Theta$, you pay 1000\$
-	- if your estimate $\hat{\Theta}$ is > then the real $\Theta$, you pay 1\$
+	- if your estimate $\hat{\Theta}$ is < than the real $\Theta$, you pay 1000\$
+	- if your estimate $\hat{\Theta}$ is > than the real $\Theta$, you pay 1\$
 
 ### The importance of the cost function
 
@@ -811,13 +812,13 @@ and the true value $\Theta$
 
 ### The Bayesian risk
 
-- The posterior distribution $w(\Theta | \vec{r})$ tells us the probability of a certain value $\hat{\Theta}$ to be the correct one of $\Theta$
+- The posterior distribution $w(\Theta | \vec{r})$ tells us how likely each value $\Theta$ is to be the true one
 
 - Picking a certain estimate value $\hat{\Theta}$ implies a certain error $\epsilon$
 
 - The error implies a certain cost $C(\epsilon)$
 
-- The **risk** = the average cost = $C(\epsilon$) $\times$ the probability:
+- The **risk** = the average cost = $C(\epsilon)$ $\times$ the probability:
 
 	$$R = \int_{-\infty}^\infty C(\epsilon) w(\Theta | \vec{r}) d\Theta$$
 
@@ -825,9 +826,9 @@ and the true value $\Theta$
 
 - We need to pick the value $\hat{\Theta}$ which **minimizes the expected cost $R$**
 
-	$$\hat{\Theta} = \arg\min_\Theta \int_{-\infty}^\infty C(\epsilon) w(\Theta | \vec{r}) d\Theta$$
+	$$\hat{\Theta} = \arg\min_{\hat{\Theta}} \int_{-\infty}^\infty C(\hat{\Theta} - \Theta) w(\Theta | \vec{r}) d\Theta$$
 
-- To find it, replace $C(\epsilon)$ with its definition and derivate over $\hat{\Theta}$
+- To find it, replace $C(\hat{\Theta} - \Theta)$ with its definition and derivate over $\hat{\Theta}$
 
    - Attention: derivate with respect to $\hat{\Theta}$, not $\Theta$!
 
@@ -841,7 +842,7 @@ and the true value $\Theta$
 	$$\frac{dR}{d\hat{\Theta}} = 2 \int_{-\infty}^\infty (\hat{\Theta} - \Theta) w(\Theta | \vec{r}) d\Theta = 0$$
 
 - Equivalent to
-	$$\hat{\Theta} \underbrace{\int_{-\infty}^\infty w(\Theta | \vec{r})}_1 d\Theta = \int_{-\infty}^\infty \Theta w(\Theta | \vec{r}) d\Theta$$
+	$$\hat{\Theta} \underbrace{\int_{-\infty}^\infty w(\Theta | \vec{r}) d\Theta}_1 = \int_{-\infty}^\infty \Theta w(\Theta | \vec{r}) d\Theta$$
 
 - The **Minimum Mean Squared Error (MMSE)** estimator is
 	$$\hat{\Theta}_{MMSE} = \int_{-\infty}^\infty \Theta \cdot w(\Theta | \vec{r}) d\Theta$$
@@ -871,19 +872,19 @@ quadratic cost function
 
 - We obtain
 	$$\begin{split}
-	I =& \int_{-\infty}^{\hat{\Theta}-E} w(\Theta | \vec{r}) d\Theta + \int_{\hat{Theta} + E}^\infty w(\Theta | \vec{r}) d\Theta \\
-	I =& 1 - \int_{\hat{\Theta}-E}^{\hat{\Theta}+E} w(\Theta | \vec{r}) d\Theta
+	R =& \int_{-\infty}^{\hat{\Theta}-E} w(\Theta | \vec{r}) d\Theta + \int_{\hat{\Theta} + E}^\infty w(\Theta | \vec{r}) d\Theta \\
+	R =& 1 - \int_{\hat{\Theta}-E}^{\hat{\Theta}+E} w(\Theta | \vec{r}) d\Theta
 	\end{split}$$
 
 ### The MAP estimator
 
-- To minimize $C$, we must maximize $\int_{\hat{\Theta}-E}^{\hat{\Theta}+E} w(\Theta | \vec{r}) d\Theta$, the integral
+- To minimize $R$, we must maximize $\int_{\hat{\Theta}-E}^{\hat{\Theta}+E} w(\Theta | \vec{r}) d\Theta$, the integral
 around point $\hat{\Theta}$
 
-- For $E$ a very small, the function $w(\Theta | \vec{r})$ is approximately constant, so we pick the point where the function is maximum
+- For a very small $E$, the function $w(\Theta | \vec{r})$ is approximately constant around $\hat{\Theta}$, so we pick the point where the function is maximum
 
 - **The Maximum A Posteriori (MAP) estimator** = the value $\hat{\Theta}$ which maximizes $w(\Theta | \vec{r})$
-	$$\hat{\Theta}_{MAP} = \arg\max_\Theta w(\Theta | \vec{r}) = \arg\max\Theta w(\vec{r} | \Theta) \cdot w(\Theta)$$
+	$$\hat{\Theta}_{MAP} = \arg\max_\Theta w(\Theta | \vec{r}) = \arg\max_\Theta w(\vec{r} | \Theta) \cdot w(\Theta)$$
 
 ### Interpretation
 
@@ -891,19 +892,19 @@ around point $\hat{\Theta}$
 
 - The MMSE estimator chooses $\Theta$ as average value of the posterior distribution
 
-![MAP vs MMSE estimators](img/MAPvsMMSE.png){#id .class width=60%}
+![MAP vs MMSE estimators](img/MAPvsMMSE.png){width=60%}
 
-- [image from https://allenlu2007.wordpress.com]*
+[image from https://allenlu2007.wordpress.com]
 
 ### Relationship between MAP and MMSE
 
 - The MAP estimator = minimizing the average cost, using the uniform cost function
 
-	- similar with the MPE decision criteria = MR when all costs are same
+	- similar to the MPE decision criterion, which equals MR when all costs are same
 
 - The MMSE estimator = minimizing the average cost, using the quadratic cost function
 
-    - similar to MR decision criteria, but more general
+    - similar to MR decision criterion, but more general
 
 <!-- ### Exercise
 
@@ -992,19 +993,19 @@ $$ \hat{\Theta}_{MAP} = \arg\min d(\vec{r},s_\Theta)^2 + \underbrace{\frac{\sigm
 
 ### Sample applications
 
-1. Kalman filter: estimate position of moving object
+1. Kalman filter: estimate the position of a moving object
 
   - Initial position and speed are known
-  - Take successive noisy measurements of the objects' position
-  - Estimate objects' position after every new measurement
+  - Take successive noisy measurements of the object's position
+  - Estimate the object's position after every new measurement
 
 For every new measurement, we have two distributions:
 
   - from the measurement $w(r | \Theta)$ ("likelihood")
   - the **prediction**, based on previous position and speed, $w(\Theta)$ ("prior")
-  - both assumed Gaussian, (characterized only by mean and variance)
+  - both assumed Gaussian (characterized only by mean and variance)
 
-Combine them with Bayes rule  => a more precise distribution $w(\Theta | r)$, also Gaussian ("posterior")
+Combine them with Bayes rule => a more precise distribution $w(\Theta | r)$, also Gaussian ("posterior")
 
   - use MMSE to estimate the exact position (mean of $w(\Theta | r)$)
   - $w(\Theta | r)$ is used to predict the next position
@@ -1019,13 +1020,13 @@ Combine them with Bayes rule  => a more precise distribution $w(\Theta | r)$, al
 
 - Speed must be known, in order to predict next position of object
 - In the previous example, speed is known (constant value, or known distribution)
-- In general, Kalman filter also estimate **speed** of a moving object, based only on position measurements
+- In general, Kalman filters also estimate **speed** of a moving object, based only on position measurements
 
 ### Kalman filter for estimating position of a moving object
 
 Kalman filter for joint position and speed estimation (moving along one axis only)
 
-- Both the position and speed are estimated, i.e. the objects' **state**:
+- Both the position and speed are estimated, i.e. the object's **state**:
   $\mathbf{s} = \begin{bmatrix} x \\ v \end{bmatrix}$
 - Work with 2D Gaussian distributions (position, speed) (movement along one axis only)
 
@@ -1034,7 +1035,7 @@ Steps:
   1. At step $k$, we know the distribution of state $s^k$
   2. Predict the distribution of the state at step $k+1$ ("prior distribution")
   3. Take a measurement of position $z^{k+1}$ ("likelihood")
-  4. Compute new distribution of the state ("posterior distibution") using the Bayes rule, by multiplication of the prior and likelihood
+  4. Compute new distribution of the state ("posterior distribution") using the Bayes rule, by multiplication of the prior and likelihood
   5. The mean of this distribution is the state estimate (position and speed) at step $k+1$ (MMSE estimation)
 
 ### Kalman filter for estimating position of a moving object
